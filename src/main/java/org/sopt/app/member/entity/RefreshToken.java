@@ -16,14 +16,11 @@ public class RefreshToken extends BaseEntity {
     @JoinColumn(name = "member_id", nullable = false, unique = true)
     private Member member;
 
-    //@Column(nullable = false, length = 512)
-    //private String token;
-
     // 토큰 원문이 아닌 SHA-256 해시를 저장
     @Column(name = "token_hash", nullable = false, unique = true, length = 64)
     private String tokenHash;
 
-    @Column(nullable = false)
+    @Column(name="expires_at",nullable = false)
     private Instant expiresAt;
 
     public RefreshToken(Member member, String tokenHash, Instant expiresAt) {

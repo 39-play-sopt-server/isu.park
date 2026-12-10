@@ -26,8 +26,8 @@ public class AdminMemberController {
         return BaseResponse.success(SuccessCode.MEMBER_WITHDRAW_SUCCESS, null);
     }
     @GetMapping(path="/memberAll")
-    public ResponseEntity<BaseResponse<List<AdminMemberResponse>>> getAllMembers(@AuthenticationPrincipal Long adminId){
-        List<AdminMemberResponse> members = adminMemberService.findAll(adminId);
+    public ResponseEntity<BaseResponse<List<AdminMemberResponse>>> getAllMembers(){
+        List<AdminMemberResponse> members = adminMemberService.findAll();
         return BaseResponse.success(SuccessCode.MEMBER_INFO_RETRIEVED, members);
     }
 }

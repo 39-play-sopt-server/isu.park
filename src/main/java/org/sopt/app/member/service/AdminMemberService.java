@@ -22,7 +22,7 @@ public class AdminMemberService {
         memberService.withdraw(targetId);
     }
 
-    public List<AdminMemberResponse> findAll(Long adminId) {
+    public List<AdminMemberResponse> findAll() {
         return memberRepository.findAll().stream()
                 .map(member -> new AdminMemberResponse(
                         member.getId(),

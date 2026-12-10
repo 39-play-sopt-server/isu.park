@@ -6,7 +6,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.sopt.app.member.entity.Member;
 import org.sopt.app.member.entity.Role;
+import org.sopt.app.member.repository.MemberRepository;
 import org.sopt.global.exception.InvalidTokenException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,21 +18,25 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+// 토큰 검증
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
     private final JwtProvider jwtProvider;
+    private final MemberRepository memberRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        String token = resolveToken(request);
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String accessToken = resolveToken(request);
 
-        if (token != null) {
+        if (accessToken != null) {
             try {
-                Long memberId = jwtProvider.getMemberIdFromAccessToken(token);
-                Role role = jwtProvider.getRole(token);
+                Long memberId = jwtProvider.getMemberIdFromAccessToken(accessToken);
+                Member member = memberRepository.findById(memberId)
+                        .filter(found -> !found.isWithdrawn())  // 탈퇴했을 경우
+                        .orElseThrow(()-> new InvalidTokenException("유효하지 않은 사용자 입니다."));
+                Role role = member.getRole();
 
                 // 인증 완료된 Authentication 생성 후 SecurityContext에 저장
                 UsernamePasswordAuthenticationToken authentication =

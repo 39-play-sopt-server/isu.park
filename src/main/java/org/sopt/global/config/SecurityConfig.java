@@ -1,6 +1,7 @@
 package org.sopt.global.config;
 
 import lombok.RequiredArgsConstructor;
+import org.sopt.app.member.repository.MemberRepository;
 import org.sopt.global.jwt.JwtAuthenticationFilter;
 import org.sopt.global.jwt.JwtProvider;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
     private final JwtProvider jwtProvider;
+    private final MemberRepository memberRepository;
 
     // FilterChain 등록
     @Bean
@@ -53,7 +55,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e   // Filter에서의 예외처리 설정하기
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 // JWT 인증 필터 추가
-                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider, memberRepository),
                         UsernamePasswordAuthenticationFilter.class)  // Spring Security가 기본적으로 제공
                 .build();
     }

@@ -6,7 +6,6 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.sopt.app.member.entity.Role;
 import org.sopt.global.exception.InvalidTokenException;
 import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
@@ -19,7 +18,6 @@ import java.util.UUID;
 
 @Component
 public class JwtProvider {
-
     private static final String CLAIM_TYPE = "type";
     private static final String CLAIM_ROLE = "role";
 
@@ -36,9 +34,8 @@ public class JwtProvider {
     }
 
     // access 토큰 발급
-    public String createAccessToken(Long memberId, Role role) {
+    public String createAccessToken(Long memberId) {
         return baseBuilder(memberId, TokenType.ACCESS_TOKEN, accessTokenExpiration)
-                .claim(CLAIM_ROLE, role.name())
                 .compact();
     }
     // refresh 토큰 발급
@@ -65,19 +62,6 @@ public class JwtProvider {
 
     public Long getMemberIdFromRefreshToken(String token) {
         return extractMemberId(validatedClaims(token, TokenType.REFRESH_TOKEN));
-    }
-
-    public Role getRole(String accessToken) {
-        Claims claims = validatedClaims(accessToken, TokenType.ACCESS_TOKEN);
-        String role = claims.get(CLAIM_ROLE, String.class);
-        if (role == null) {
-            throw new InvalidTokenException("role 정보가 없는 토큰입니다.");
-        }
-        try {
-            return Role.valueOf(role);
-        } catch (IllegalArgumentException e) {
-            throw new InvalidTokenException("알 수 없는 role 입니다.", e);
-        }
     }
 
     public Instant getRefreshTokenExpiration(String token) {  // Refresh 만료 시간 DB에 저장할 때 씀

@@ -46,23 +46,20 @@ public class AuthService {
         if (!passwordEncoder.matches(password, member.getPassword())) {
             throw new CustomException(ErrorCode.INVALID_LOGIN_INFO);
         }
-        String accessToken = jwtProvider.createAccessToken(member.getId(), member.getRole());
+        String accessToken = jwtProvider.createAccessToken(member.getId());
         String refreshToken = jwtProvider.createRefreshToken(member.getId());
         Instant expiresAt = jwtProvider.getRefreshTokenExpiration(refreshToken);
-        String refreshHash = TokenHasher.sha256(refreshToken);  // DB에 해시값 저장
-
+        String refreshHash = TokenHasher.sha256(refreshToken);
 
         // member 당 token은 하나만 유지
         refreshTokenRepository.findByMember_Id(member.getId())
                 .ifPresentOrElse(
                         savedToken -> savedToken.rotate(refreshHash, expiresAt),
-                        () -> refreshTokenRepository.save(
-                                new RefreshToken(member, refreshHash, expiresAt)
-                        )
+                        () -> refreshTokenRepository.save(new RefreshToken(member, refreshHash, expiresAt))
                 );
-
         return new LoginResponse(accessToken, refreshToken);
     }
+
     // 토큰 검증 및 재발급
     @Transactional
     public LoginResponse refreshToken(String refreshToken) {
@@ -82,13 +79,12 @@ public class AuthService {
                 .orElseThrow(() -> new CustomException(ErrorCode.INVALID_REFRESH_TOKEN));
 
         // 새로 발급
-        String newAccessToken = jwtProvider.createAccessToken(memberId, savedToken.getMember().getRole());
+        String newAccessToken = jwtProvider.createAccessToken(memberId);
         String newRefreshToken = jwtProvider.createRefreshToken(memberId);
         Instant newExpiresAt = jwtProvider.getRefreshTokenExpiration(newRefreshToken);
 
         // 이전 refresh 토큰을 새로운 것으로 대체(재사용 방지)
         savedToken.rotate(TokenHasher.sha256(newRefreshToken), newExpiresAt);
-
         return new LoginResponse(newAccessToken, newRefreshToken);
     }
 

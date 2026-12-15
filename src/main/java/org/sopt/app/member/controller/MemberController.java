@@ -1,29 +1,29 @@
 package org.sopt.app.member.controller;
 
-import org.sopt.app.member.dto.MemberCreateRequest;
+import lombok.RequiredArgsConstructor;
 import org.sopt.app.member.service.MemberService;
 import org.sopt.global.common.BaseResponse;
 import org.sopt.global.common.SuccessCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(path = "/api/v1/members")
+@RequiredArgsConstructor
+@RequestMapping(path = "/api/v1/member")
 public class MemberController {
     private final MemberService memberService;
-    public MemberController(MemberService memberService) {
-        this.memberService = memberService;
+
+    @DeleteMapping(path="/me")
+    public ResponseEntity<BaseResponse<Void>> deleteMe(@AuthenticationPrincipal Long memberId) {
+        memberService.withdraw(memberId);
+        return BaseResponse.success(SuccessCode.MEMBER_WITHDRAW_SUCCESS, null);
     }
-    @PostMapping
-    public ResponseEntity<BaseResponse<Void>> createMember(
-            @RequestBody(required = true) MemberCreateRequest request) {
-        memberService.createMember(request);
-        return BaseResponse.success(SuccessCode.RESOURCE_CREATED, null);
+
+    @GetMapping(path="/me")
+    public ResponseEntity<BaseResponse<Long>> me(@AuthenticationPrincipal Long memberId) {
+        return BaseResponse.success(SuccessCode.MEMBER_INFO_RETRIEVED, memberId);
     }
-    @DeleteMapping(path= "/{memberId}")
-    public ResponseEntity<BaseResponse<Void>> deleteMember(
-            @PathVariable Long memberId) {
-        memberService.deleteMember(memberId);
-        return BaseResponse.success(SuccessCode.RESOURCE_DELETED, null);
-    }
+
+
 }
